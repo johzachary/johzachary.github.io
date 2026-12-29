@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daybook Homeschool</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+
+:root {
+  --bg: #f3eee4;
+  --paper: #fffaf3;
+  --ink: #1c1915;
+  --muted: #5c564c;
+  --line: #e3d7c6;
+  --border-strong: #6b5344;
+  --accent: #1e4d3a;
+  --accent-ink: #f7f3ea;
+  --soft: #e5f0e8;
+  --attention: #8a4b12;
+  --attention-soft: #f8ecda;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); }
+body {
+  font-family: "Lexend", "Segoe UI", system-ui, sans-serif;
+  font-size: 20px;
+  line-height: 1.65;
+  font-weight: 400;
+}
+a { color: var(--accent); }
+button, .btn {
+  font: inherit;
+  min-height: 48px;
+  min-width: 48px;
+  border-radius: 16px;
+  border: 0;
+  background: var(--accent);
+  color: var(--accent-ink);
+  padding: 8px 20px;
+  font-weight: 600;
+  cursor: pointer;
+}
+button.secondary, .btn.secondary {
+  background: var(--paper);
+  color: var(--ink);
+  border: 2px solid var(--border-strong);
+}
+button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+main { max-width: 42rem; margin: 0 auto; padding: 48px 24px 72px; }
+.brand { color: var(--accent); font-weight: 600; margin: 0 0 8px; }
+h1 { font-size: 2rem; line-height: 1.25; margin: 0 0 16px; }
+.links { display: grid; gap: 16px; margin-top: 28px; }
+.links a {
+  display: flex; align-items: center;
+  min-height: 56px; padding: 12px 20px;
+  background: var(--paper); border: 1px solid var(--line); border-radius: 18px;
+  text-decoration: none; color: var(--ink); font-weight: 600;
+}
+.links a span { margin-left: auto; color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+<p class="brand">Daybook Homeschool</p>
+<h1>Support, privacy, and demo</h1>
+<p>Daybook Homeschool is a private family homeschool app. These pages are public support information and a synthetic demo. They do not open the household's lessons.</p>
+<nav class="links" aria-label="Daybook pages">
+  <a href="/daybook/support.html">Support <span>Open</span></a>
+  <a href="/daybook/privacy.html">Privacy Policy <span>Open</span></a>
+  <a href="/daybook/demo/">Interactive Demo <span>Open</span></a>
+</nav>
+</main>
+</body>
+</html>

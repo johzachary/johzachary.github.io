@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daybook Homeschool Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f3eee4;
+  --paper: #fffaf3;
+  --ink: #1c1915;
+  --muted: #5c564c;
+  --line: #e3d7c6;
+  --border-strong: #6b5344;
+  --accent: #1e4d3a;
+  --accent-ink: #f7f3ea;
+  --soft: #e5f0e8;
+  --attention: #8a4b12;
+  --attention-soft: #f8ecda;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); }
+body { font-family: "Lexend", "Segoe UI", system-ui, sans-serif; font-size: 20px; line-height: 1.65; }
+.banner {
+  background: var(--accent);
+  color: var(--accent-ink);
+  text-align: center;
+  padding: 8px 16px;
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+main { max-width: 46rem; margin: 0 auto; padding: 24px 20px 64px; }
+.top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.brand { font-weight: 700; font-size: 1.3rem; }
+button {
+  font: inherit;
+  min-height: 48px;
+  min-width: 48px;
+  border-radius: 16px;
+  border: 0;
+  background: var(--accent);
+  color: var(--accent-ink);
+  padding: 8px 18px;
+  font-weight: 600;
+  cursor: pointer;
+}
+button.secondary { background: var(--paper); color: var(--ink); border: 2px solid var(--border-strong); }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+h1 { font-size: 2rem; line-height: 1.25; margin: 16px 0 4px; }
+.sub, .meta { color: var(--muted); margin: 0; }
+.card {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  padding: 18px 20px;
+  margin-top: 16px;
+}
+.row { display: flex; justify-content: space-between; gap: 12px; align-items: center; flex-wrap: wrap; }
+.title { margin: 0; font-weight: 600; font-size: 1.2rem; }
+.status { display: inline-flex; align-items: center; min-height: 36px; padding: 2px 12px; border-radius: 999px; background: #efe6d8; font-size: 0.9rem; font-weight: 600; }
+.status.done { background: var(--soft); }
+.actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 14px; }
+.tiles, .choices { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 14px; }
+.tile, .choice {
+  min-height: 56px;
+  min-width: 64px;
+  border: 2px solid var(--border-strong);
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 16px;
+  font-size: 1.3rem;
+}
+.tile.on, .choice.picked { background: var(--soft); border-color: var(--accent); }
+.wordpick { display: flex; gap: 12px; margin-top: 12px; }
+.numberline { position: relative; height: 92px; margin: 18px 8px 8px; }
+.axis { position: absolute; left: 0; right: 0; top: 42px; height: 5px; background: var(--ink); border-radius: 4px; }
+.tick { position: absolute; top: 28px; width: 3px; height: 32px; background: var(--ink); transform: translateX(-50%); }
+.num { position: absolute; top: 62px; transform: translateX(-50%); font-size: 0.85rem; font-weight: 600; }
+.dot { position: absolute; top: 30px; width: 26px; height: 26px; border-radius: 50%; background: var(--accent); transform: translateX(-50%); border: 3px solid var(--paper); }
+.pinrow { display: flex; gap: 10px; margin: 12px 0; }
+.pin {
+  width: 52px; height: 56px; border: 2px solid var(--border-strong); border-radius: 14px;
+  background: var(--paper); display: flex; align-items: center; justify-content: center; font-size: 1.4rem;
+}
+.pad { display: grid; grid-template-columns: repeat(3, 72px); gap: 10px; }
+.pad button { min-width: 72px; min-height: 56px; }
+.week { display: grid; gap: 10px; margin-top: 12px; }
+.day { display: grid; grid-template-columns: 1fr 1.4fr auto; gap: 10px; align-items: center; background: var(--bg); border-radius: 14px; padding: 10px 12px; }
+.hidden { display: none; }
+.msg { min-height: 1.6em; font-weight: 600; }
+[aria-live] { }
+</style>
+</head>
+<body>
+<p class="banner">Daybook Homeschool — Interactive Synthetic Demo (Fictional Learner: Sam · Demo PIN: 1234)</p>
+<main>
+  <div class="top">
+    <div class="brand">Daybook</div>
+    <div class="actions" style="margin:0">
+      <button type="button" class="secondary" id="readAloud">Read aloud</button>
+      <button type="button" class="secondary" id="grownups">Grown-ups</button>
+    </div>
+  </div>
+
+  <section id="today">
+    <h1>Hi, Sam</h1>
+    <p class="sub">Grade 2–3 sample lessons. Nothing here is a real student record.</p>
+    <article class="card">
+      <div class="row"><p class="title">Structured Literacy</p><span class="status" id="st-phonics">To do</span></div>
+      <p class="meta">Phonics tiles for “ship” and “chat”.</p>
+      <div class="actions"><button type="button" data-open="phonics">Start</button></div>
+    </article>
+    <article class="card">
+      <div class="row"><p class="title">Math Practice</p><span class="status" id="st-math">To do</span></div>
+      <p class="meta">Number line: 18 + 7.</p>
+      <div class="actions"><button type="button" data-open="math">Start</button></div>
+    </article>
+    <article class="card">
+      <div class="row"><p class="title">Quick Review</p><span class="status" id="st-review">To do</span></div>
+      <p class="meta">Optional · 3-minute spaced review.</p>
+      <div class="actions"><button type="button" data-open="review">Start</button></div>
+    </article>
+  </section>
+
+  <section id="phonics" class="hidden">
+    <button type="button" class="secondary" data-back>Back to today</button>
+    <h1>Build the word</h1>
+    <p class="sub" id="phonicsPrompt">Tap the tiles to make “ship”.</p>
+    <div class="wordpick">
+      <button type="button" class="secondary" data-word="ship">ship</button>
+      <button type="button" class="secondary" data-word="chat">chat</button>
+    </div>
+    <div class="tiles" id="tiles"></div>
+    <div class="card"><p class="eyebrow meta">Your word</p><p class="title" id="built"> </p></div>
+    <div class="choices" id="phonicsChoices"></div>
+    <p class="msg" id="phonicsMsg" aria-live="polite"></p>
+  </section>
+
+  <section id="math" class="hidden">
+    <button type="button" class="secondary" data-back>Back to today</button>
+    <h1>Start at 18. Add 7.</h1>
+    <p class="sub">Tap the number where the jump lands.</p>
+    <div class="card">
+      <div class="numberline" id="numberline" aria-hidden="true"></div>
+      <p class="meta">The line runs from 18 to 28. A jump of 7 from 18 lands on 25.</p>
+    </div>
+    <div class="choices" id="mathChoices"></div>
+    <p class="msg" id="mathMsg" aria-live="polite"></p>
+  </section>
+
+  <section id="review" class="hidden">
+    <button type="button" class="secondary" data-back>Back to today</button>
+    <h1>Quick review, 3 minutes</h1>
+    <p class="sub" id="reviewPrompt"></p>
+    <div class="choices" id="reviewChoices"></div>
+    <p class="msg" id="reviewMsg" aria-live="polite"></p>
+    <div class="actions"><button type="button" id="reviewNext" class="secondary">Next item</button></div>
+  </section>
+
+  <section id="pin" class="hidden">
+    <button type="button" class="secondary" data-back>Back to today</button>
+    <h1>Grown-up PIN</h1>
+    <p class="sub">Enter the demo PIN 1234.</p>
+    <div class="pinrow" id="pinDots" aria-label="PIN digits entered"></div>
+    <div class="pad" id="pad"></div>
+    <p class="msg" id="pinMsg" aria-live="polite"></p>
+  </section>
+
+  <section id="parent" class="hidden">
+    <button type="button" class="secondary" data-back>Back to today</button>
+    <h1>Sam’s week</h1>
+    <p class="sub">Sample weekly progress for fictional learner Sam.</p>
+    <div class="card">
+      <p class="title">Lesson completion</p>
+      <p class="meta" id="completion">0 of 3 sample lessons done today.</p>
+    </div>
+    <div class="card">
+      <p class="title">Schedule</p>
+      <div class="week">
+        <div class="day"><strong>Monday</strong><span>Reading and math</span><span class="status done">Done</span></div>
+        <div class="day"><strong>Tuesday</strong><span>Phonics tiles</span><span class="status">To do</span></div>
+        <div class="day"><strong>Wednesday</strong><span>Number line</span><span class="status">To do</span></div>
+        <div class="day"><strong>Thursday</strong><span>Quick review</span><span class="status">To do</span></div>
+        <div class="day"><strong>Friday</strong><span>Story practice</span><span class="status">To do</span></div>
+      </div>
+    </div>
+  </section>
+</main>
+<script>
+const sections = ["today","phonics","math","parent","pin","review"];
+const done = {phonics:false, math:false, review:false};
+let speakText = "Hi Sam. Today has three sample lessons. Structured literacy, math practice, and a quick review.";
+let word = "ship";
+let built = [];
+let pin = "";
+let reviewIndex = 0;
+const words = {
+  ship: {tiles:["sh","i","p","ch","a","t"], answer:"ship", choices:["ship","shop","fish"]},
+  chat: {tiles:["ch","a","t","sh","i","p"], answer:"chat", choices:["chat","chip","that"]}
+};
+const reviews = [
+  {prompt:"Which word has the sh sound?", choices:["ship","cat","dog"], answer:"ship"},
+  {prompt:"Which word has the ch sound?", choices:["chat","sun","map"], answer:"chat"},
+  {prompt:"18 + 7 equals?", choices:["24","25","26"], answer:"25"}
+];
+
+function show(id) {
+  sections.forEach(s => document.getElementById(s).classList.toggle("hidden", s !== id));
+  if (id === "today") speakText = "Hi Sam. Today has three sample lessons. Structured literacy, math practice, and a quick review.";
+  if (id === "phonics") speakText = document.getElementById("phonicsPrompt").textContent;
+  if (id === "math") speakText = "Start at 18. Add 7. Tap the number where the jump lands.";
+  if (id === "review") speakText = reviews[reviewIndex].prompt;
+  if (id === "pin") speakText = "Enter the demo grown-up PIN.";
+  if (id === "parent") speakText = "Sam's sample weekly progress.";
+}
+function mark(key) {
+  done[key] = true;
+  const el = document.getElementById("st-" + key);
+  el.textContent = "Done";
+  el.classList.add("done");
+  const n = Object.values(done).filter(Boolean).length;
+  document.getElementById("completion").textContent = n + " of 3 sample lessons done today.";
+}
+function renderPhonics() {
+  const spec = words[word];
+  built = [];
+  document.getElementById("phonicsPrompt").textContent = "Tap the tiles to make “" + word + "”.";
+  document.getElementById("built").textContent = " ";
+  document.getElementById("phonicsMsg").textContent = "";
+  const tiles = document.getElementById("tiles");
+  tiles.innerHTML = "";
+  spec.tiles.forEach(t => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "tile";
+    b.textContent = t;
+    b.addEventListener("click", () => {
+      built.push(t);
+      b.classList.add("on");
+      document.getElementById("built").textContent = built.join("");
+    });
+    tiles.appendChild(b);
+  });
+  const choices = document.getElementById("phonicsChoices");
+  choices.innerHTML = "";
+  spec.choices.forEach(c => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "choice";
+    b.textContent = c;
+    b.addEventListener("click", () => {
+      [...choices.children].forEach(x => x.classList.remove("picked"));
+      b.classList.add("picked");
+      const ok = c === spec.answer;
+      document.getElementById("phonicsMsg").textContent = ok ? "Yes. That word is " + spec.answer + "." : "Try again. Listen for the sounds.";
+      if (ok) mark("phonics");
+    });
+    choices.appendChild(b);
+  });
+  speakText = document.getElementById("phonicsPrompt").textContent;
+}
+function renderMath() {
+  const line = document.getElementById("numberline");
+  line.innerHTML = '<div class="axis"></div>';
+  for (let n = 18; n <= 28; n++) {
+    const left = ((n - 18) / 10) * 100;
+    line.insertAdjacentHTML("beforeend", '<div class="tick" style="left:' + left + '%"></div><div class="num" style="left:' + left + '%">' + n + '</div>');
+  }
+  line.insertAdjacentHTML("beforeend", '<div class="dot" style="left:0%"></div><div class="dot" style="left:70%"></div>');
+  const choices = document.getElementById("mathChoices");
+  choices.innerHTML = "";
+  [24,25,26].forEach(n => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "choice";
+    b.textContent = String(n);
+    b.addEventListener("click", () => {
+      [...choices.children].forEach(x => x.classList.remove("picked"));
+      b.classList.add("picked");
+      const ok = n === 25;
+      document.getElementById("mathMsg").textContent = ok ? "Yes. 18 + 7 = 25." : "Try again. Count 7 jumps from 18.";
+      if (ok) mark("math");
+    });
+    choices.appendChild(b);
+  });
+}
+function renderReview() {
+  const item = reviews[reviewIndex];
+  document.getElementById("reviewPrompt").textContent = item.prompt;
+  document.getElementById("reviewMsg").textContent = "";
+  speakText = item.prompt;
+  const choices = document.getElementById("reviewChoices");
+  choices.innerHTML = "";
+  item.choices.forEach(c => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "choice";
+    b.textContent = c;
+    b.addEventListener("click", () => {
+      [...choices.children].forEach(x => x.classList.remove("picked"));
+      b.classList.add("picked");
+      const ok = c === item.answer;
+      document.getElementById("reviewMsg").textContent = ok ? "Yes." : "Try again.";
+      if (ok && reviewIndex === reviews.length - 1) mark("review");
+    });
+    choices.appendChild(b);
+  });
+}
+function renderPin() {
+  const dots = document.getElementById("pinDots");
+  dots.innerHTML = "";
+  for (let i = 0; i < 4; i++) {
+    const d = document.createElement("div");
+    d.className = "pin";
+    d.textContent = pin[i] ? "•" : "";
+    dots.appendChild(d);
+  }
+}
+function setupPad() {
+  const pad = document.getElementById("pad");
+  ["1","2","3","4","5","6","7","8","9","Clear","0","OK"].forEach(label => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = label;
+    if (label === "Clear" || label === "OK") b.className = "secondary";
+    b.addEventListener("click", () => {
+      if (label === "Clear") { pin = ""; document.getElementById("pinMsg").textContent = ""; }
+      else if (label === "OK") {
+        if (pin === "1234") { pin = ""; show("parent"); }
+        else document.getElementById("pinMsg").textContent = "That PIN did not match. Use the demo PIN 1234.";
+      } else if (pin.length < 4) pin += label;
+      renderPin();
+    });
+    pad.appendChild(b);
+  });
+  renderPin();
+}
+document.getElementById("readAloud").addEventListener("click", () => {
+  if (!window.speechSynthesis) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(speakText);
+  u.rate = 0.9;
+  window.speechSynthesis.speak(u);
+});
+document.getElementById("grownups").addEventListener("click", () => { pin = ""; renderPin(); show("pin"); });
+document.querySelectorAll("[data-open]").forEach(b => b.addEventListener("click", () => {
+  const id = b.getAttribute("data-open");
+  if (id === "phonics") renderPhonics();
+  if (id === "math") renderMath();
+  if (id === "review") { reviewIndex = 0; renderReview(); }
+  show(id);
+}));
+document.querySelectorAll("[data-back]").forEach(b => b.addEventListener("click", () => show("today")));
+document.querySelectorAll("[data-word]").forEach(b => b.addEventListener("click", () => {
+  word = b.getAttribute("data-word");
+  renderPhonics();
+}));
+document.getElementById("reviewNext").addEventListener("click", () => {
+  reviewIndex = (reviewIndex + 1) % reviews.length;
+  renderReview();
+});
+setupPad();
+</script>
+</body>
+</html>
